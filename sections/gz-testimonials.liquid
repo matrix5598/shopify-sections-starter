@@ -1,0 +1,81 @@
+{%- comment -%}
+  GZ Testimonials · free section by Genzlabs (https://genzlabs.de/en/products/)
+  Scroll-snap review cards, no JS library. Shopify OS 2.0 · no app · MIT license
+  Only show real customer reviews.
+{%- endcomment -%}
+{%- style -%}
+  #shopify-section-{{ section.id }} .gz-tm { background: {{ section.settings.bg }}; color: {{ section.settings.fg }}; padding: {{ section.settings.padding }}px 0; }
+  #shopify-section-{{ section.id }} .gz-tm__card { background: {{ section.settings.card_bg }}; }
+  #shopify-section-{{ section.id }} .gz-tm__stars { color: {{ section.settings.star }}; }
+{%- endstyle -%}
+<style>
+  .gz-tm__head { text-align: center; padding: 0 16px; margin-bottom: 24px; }
+  .gz-tm__head h2 { margin: 0 0 6px; font-size: clamp(22px, 3vw, 32px); }
+  .gz-tm__head p { margin: 0; opacity: .75; }
+  .gz-tm__track { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(260px, 340px); gap: 16px;
+    overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px 16px 16px; scrollbar-width: thin; }
+  @media (min-width: 990px) { .gz-tm__track { justify-content: center; } }
+  .gz-tm__card { scroll-snap-align: start; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 12px;
+    box-shadow: 0 1px 2px rgba(0,0,0,.06), 0 8px 24px rgba(0,0,0,.06); }
+  .gz-tm__stars { font-size: 18px; letter-spacing: 2px; }
+  .gz-tm__quote { margin: 0; line-height: 1.5; flex: 1; }
+  .gz-tm__who { display: flex; align-items: center; gap: 10px; font-size: 14px; }
+  .gz-tm__who img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; }
+  .gz-tm__name { font-weight: 700; }
+  .gz-tm__meta { opacity: .65; font-size: 12px; }
+</style>
+
+<div class="gz-tm">
+  <div class="gz-tm__head">
+    {%- if section.settings.heading != blank -%}<h2>{{ section.settings.heading }}</h2>{%- endif -%}
+    {%- if section.settings.sub != blank -%}<p>{{ section.settings.sub }}</p>{%- endif -%}
+  </div>
+  <div class="gz-tm__track">
+    {%- for block in section.blocks -%}
+      <figure class="gz-tm__card" {{ block.shopify_attributes }}>
+        <div class="gz-tm__stars" aria-label="{{ block.settings.rating }} out of 5 stars">
+          {%- for i in (1..5) -%}{%- if i <= block.settings.rating -%}★{%- else -%}☆{%- endif -%}{%- endfor -%}
+        </div>
+        <blockquote class="gz-tm__quote">{{ block.settings.quote }}</blockquote>
+        <figcaption class="gz-tm__who">
+          {%- if block.settings.photo -%}
+            {{ block.settings.photo | image_url: width: 120 | image_tag: loading: 'lazy', alt: block.settings.name }}
+          {%- endif -%}
+          <span><span class="gz-tm__name">{{ block.settings.name }}</span><br><span class="gz-tm__meta">{{ block.settings.meta }}</span></span>
+        </figcaption>
+      </figure>
+    {%- endfor -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "GZ Testimonials",
+  "tag": "section",
+  "class": "gz-section",
+  "max_blocks": 12,
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "What our customers say" },
+    { "type": "text", "id": "sub", "label": "Subheading", "default": "Real reviews from real orders" },
+    { "type": "color", "id": "bg", "label": "Background", "default": "#f6f6f8" },
+    { "type": "color", "id": "fg", "label": "Text", "default": "#141414" },
+    { "type": "color", "id": "card_bg", "label": "Card background", "default": "#ffffff" },
+    { "type": "color", "id": "star", "label": "Stars", "default": "#ff9f1a" },
+    { "type": "range", "id": "padding", "label": "Vertical padding", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 56 }
+  ],
+  "blocks": [
+    {
+      "type": "review",
+      "name": "Review",
+      "settings": [
+        { "type": "range", "id": "rating", "label": "Stars", "min": 1, "max": 5, "step": 1, "default": 5 },
+        { "type": "textarea", "id": "quote", "label": "Review text", "default": "Paste a real customer review here." },
+        { "type": "text", "id": "name", "label": "Customer name", "default": "Customer name" },
+        { "type": "text", "id": "meta", "label": "Detail (e.g. verified buyer, city)", "default": "Verified buyer" },
+        { "type": "image_picker", "id": "photo", "label": "Photo (optional, with permission)" }
+      ]
+    }
+  ],
+  "presets": [{ "name": "GZ Testimonials", "blocks": [{ "type": "review" }, { "type": "review" }, { "type": "review" }] }]
+}
+{% endschema %}

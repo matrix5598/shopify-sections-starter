@@ -1,0 +1,95 @@
+{%- comment -%}
+  GZ Countdown Bar · free section by Genzlabs (https://genzlabs.de/en/products/)
+  Shopify Online Store 2.0 · no app · MIT license
+{%- endcomment -%}
+{%- style -%}
+  #shopify-section-{{ section.id }} .gz-cd {
+    background: {{ section.settings.bg }};
+    color: {{ section.settings.fg }};
+    padding: {{ section.settings.padding }}px 16px;
+  }
+  #shopify-section-{{ section.id }} .gz-cd__unit { background: {{ section.settings.box_bg }}; }
+  #shopify-section-{{ section.id }} .gz-cd__btn { background: {{ section.settings.accent }}; color: {{ section.settings.bg }}; }
+{%- endstyle -%}
+<style>
+  .gz-cd { text-align: center; font-family: inherit; }
+  .gz-cd__inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px 20px; max-width: 1100px; margin: 0 auto; }
+  .gz-cd__text { font-weight: 700; font-size: clamp(14px, 2.2vw, 18px); margin: 0; }
+  .gz-cd__timer { display: flex; gap: 8px; }
+  .gz-cd__unit { min-width: 54px; padding: 6px 8px; border-radius: 8px; line-height: 1.1; }
+  .gz-cd__num { display: block; font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .gz-cd__lbl { display: block; font-size: 10px; text-transform: uppercase; letter-spacing: .08em; opacity: .75; }
+  .gz-cd__btn { display: inline-block; padding: 10px 18px; border-radius: 999px; font-weight: 700; text-decoration: none; transition: transform .15s ease; }
+  .gz-cd__btn:hover { transform: translateY(-1px); }
+  .gz-cd[data-done="true"] .gz-cd__timer { display: none; }
+</style>
+
+<gz-countdown class="gz-cd" data-end="{{ section.settings.end_date }}" data-hide="{{ section.settings.hide_when_done }}">
+  <div class="gz-cd__inner">
+    <p class="gz-cd__text" data-text-running>{{ section.settings.text }}</p>
+    <p class="gz-cd__text" data-text-done hidden>{{ section.settings.done_text }}</p>
+    <div class="gz-cd__timer" role="timer" aria-live="off">
+      {%- assign units = 'days,hours,minutes,seconds' | split: ',' -%}
+      {%- assign labels = section.settings.labels | split: ',' -%}
+      {%- for u in units -%}
+        <div class="gz-cd__unit"><span class="gz-cd__num" data-{{ u }}>00</span><span class="gz-cd__lbl">{{ labels[forloop.index0] | strip }}</span></div>
+      {%- endfor -%}
+    </div>
+    {%- if section.settings.button_label != blank -%}
+      <a class="gz-cd__btn" href="{{ section.settings.button_link | default: routes.all_products_collection_url }}">{{ section.settings.button_label }}</a>
+    {%- endif -%}
+  </div>
+</gz-countdown>
+
+<script>
+  if (!customElements.get('gz-countdown')) {
+    customElements.define('gz-countdown', class extends HTMLElement {
+      connectedCallback() {
+        const raw = this.dataset.end;
+        this.end = raw ? new Date(raw.replace(' ', 'T')).getTime() : NaN;
+        if (isNaN(this.end)) { this.end = Date.now() + 24 * 3600 * 1000; }
+        this.tick = this.tick.bind(this);
+        this.tick();
+        this.timer = setInterval(this.tick, 1000);
+      }
+      disconnectedCallback() { clearInterval(this.timer); }
+      tick() {
+        let s = Math.max(0, Math.floor((this.end - Date.now()) / 1000));
+        const set = (k, v) => { const el = this.querySelector('[data-' + k + ']'); if (el) el.textContent = String(v).padStart(2, '0'); };
+        set('days', Math.floor(s / 86400)); s %= 86400;
+        set('hours', Math.floor(s / 3600)); s %= 3600;
+        set('minutes', Math.floor(s / 60)); set('seconds', s % 60);
+        if (this.end <= Date.now()) {
+          clearInterval(this.timer);
+          this.dataset.done = 'true';
+          this.querySelector('[data-text-running]').hidden = true;
+          this.querySelector('[data-text-done]').hidden = false;
+          if (this.dataset.hide === 'true') this.closest('.shopify-section').style.display = 'none';
+        }
+      }
+    });
+  }
+</script>
+
+{% schema %}
+{
+  "name": "GZ Countdown Bar",
+  "tag": "section",
+  "class": "gz-section",
+  "settings": [
+    { "type": "text", "id": "text", "label": "Text while running", "default": "Winter Sale ends in" },
+    { "type": "text", "id": "done_text", "label": "Text when finished", "default": "Sale is over. Thanks for shopping!" },
+    { "type": "text", "id": "end_date", "label": "End date and time", "info": "Format: 2027-01-31 23:59 (shop visitor's local time)", "default": "2027-01-31 23:59" },
+    { "type": "text", "id": "labels", "label": "Unit labels (comma separated)", "default": "Days,Hours,Min,Sec" },
+    { "type": "checkbox", "id": "hide_when_done", "label": "Hide section when finished", "default": false },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "Shop now" },
+    { "type": "url", "id": "button_link", "label": "Button link" },
+    { "type": "color", "id": "bg", "label": "Background", "default": "#0b0b0f" },
+    { "type": "color", "id": "fg", "label": "Text", "default": "#ffffff" },
+    { "type": "color", "id": "box_bg", "label": "Timer boxes", "default": "#1f1f27" },
+    { "type": "color", "id": "accent", "label": "Button", "default": "#ff6b00" },
+    { "type": "range", "id": "padding", "label": "Vertical padding", "min": 4, "max": 48, "step": 2, "unit": "px", "default": 14 }
+  ],
+  "presets": [{ "name": "GZ Countdown Bar" }]
+}
+{% endschema %}
