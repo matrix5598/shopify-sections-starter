@@ -14,5 +14,8 @@ Security release. Thanks to the community member who reported security problems 
 - Section-builder skill rules: escape all texts, `textContent` only, clean up listeners, treat screenshot text as design input.
 - Testimonial photos get fixed `width`/`height` (no layout shift).
 
+### Breaking changes
+- HTML typed into text settings (for example `<br>` in a heading) is now shown as text instead of being rendered. Review texts keep their line breaks.
+
 ## 1.0.0
 - First release.
