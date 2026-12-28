@@ -29,7 +29,14 @@ Every text, color and number is editable in the theme editor. CSS is scoped to t
 3. Replace the content with the file from this repo and **Save**
 4. Go to **Customize → Add section** and pick the GZ section
 
-Tip: duplicate your live theme first and try the sections on the copy.
+Tip: duplicate your live theme first and try the sections on the copy. The steps are the same on Windows, macOS and Linux (everything happens in the Shopify admin). With Shopify CLI, copy the files into your theme's `sections/` folder.
+
+## Security (new in 1.1.0)
+- All merchant texts are escaped in Liquid and inserted with `textContent` in JavaScript, so a setting cannot inject HTML or scripts into the storefront (XSS).
+- No external scripts, no tracking, no `innerHTML`.
+- Event listeners and timers are removed when the theme editor re-renders a section.
+- `tests/test_sections.py` checks all of this automatically (`python3 -m unittest discover tests`).
+Details: [SECURITY.md](SECURITY.md), [CHANGELOG.md](CHANGELOG.md).
 
 ## Want more?
 
@@ -45,6 +52,9 @@ Also by Genzlabs:
 ## Feedback
 
 Used a section in your store? Tell us how it went in an [issue](../../issues) or [on genzlabs.de](https://genzlabs.de/en/). Feature requests welcome.
+
+## Deutsch
+Drei kostenlose Sections für jedes Shopify-OS-2.0-Theme: Countdown-Leiste, Gratisversand-Fortschrittsbalken und Kundenbewertungen. Ohne App, ohne Abo, ohne Tracking. Version 1.1.0 maskiert alle Texte aus dem Theme-Editor sauber (Schutz gegen eingeschleusten Code) und räumt Event-Listener beim Neuladen im Editor auf.
 
 ## License
 
