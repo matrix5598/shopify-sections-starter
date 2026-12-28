@@ -24,19 +24,19 @@
   .gz-cd[data-done="true"] .gz-cd__timer { display: none; }
 </style>
 
-<gz-countdown class="gz-cd" data-end="{{ section.settings.end_date }}" data-hide="{{ section.settings.hide_when_done }}">
+<gz-countdown class="gz-cd" data-end="{{ section.settings.end_date | escape }}" data-hide="{{ section.settings.hide_when_done }}">
   <div class="gz-cd__inner">
-    <p class="gz-cd__text" data-text-running>{{ section.settings.text }}</p>
-    <p class="gz-cd__text" data-text-done hidden>{{ section.settings.done_text }}</p>
+    <p class="gz-cd__text" data-text-running>{{ section.settings.text | escape }}</p>
+    <p class="gz-cd__text" data-text-done hidden>{{ section.settings.done_text | escape }}</p>
     <div class="gz-cd__timer" role="timer" aria-live="off">
       {%- assign units = 'days,hours,minutes,seconds' | split: ',' -%}
       {%- assign labels = section.settings.labels | split: ',' -%}
       {%- for u in units -%}
-        <div class="gz-cd__unit"><span class="gz-cd__num" data-{{ u }}>00</span><span class="gz-cd__lbl">{{ labels[forloop.index0] | strip }}</span></div>
+        <div class="gz-cd__unit"><span class="gz-cd__num" data-{{ u }}>00</span><span class="gz-cd__lbl">{{ labels[forloop.index0] | strip | escape }}</span></div>
       {%- endfor -%}
     </div>
     {%- if section.settings.button_label != blank -%}
-      <a class="gz-cd__btn" href="{{ section.settings.button_link | default: routes.all_products_collection_url }}">{{ section.settings.button_label }}</a>
+      <a class="gz-cd__btn" href="{{ section.settings.button_link | default: routes.all_products_collection_url }}">{{ section.settings.button_label | escape }}</a>
     {%- endif -%}
   </div>
 </gz-countdown>
@@ -49,8 +49,9 @@
         this.end = raw ? new Date(raw.replace(' ', 'T')).getTime() : NaN;
         if (isNaN(this.end)) { this.end = Date.now() + 24 * 3600 * 1000; }
         this.tick = this.tick.bind(this);
-        this.tick();
+        clearInterval(this.timer);
         this.timer = setInterval(this.tick, 1000);
+        this.tick();
       }
       disconnectedCallback() { clearInterval(this.timer); }
       tick() {
@@ -62,9 +63,12 @@
         if (this.end <= Date.now()) {
           clearInterval(this.timer);
           this.dataset.done = 'true';
-          this.querySelector('[data-text-running]').hidden = true;
-          this.querySelector('[data-text-done]').hidden = false;
-          if (this.dataset.hide === 'true') this.closest('.shopify-section').style.display = 'none';
+          const running = this.querySelector('[data-text-running]');
+          const done = this.querySelector('[data-text-done]');
+          if (running) running.hidden = true;
+          if (done) done.hidden = false;
+          const wrap = this.closest('.shopify-section');
+          if (this.dataset.hide === 'true' && wrap) wrap.style.display = 'none';
         }
       }
     });

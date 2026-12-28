@@ -27,8 +27,8 @@
 
 <div class="gz-tm">
   <div class="gz-tm__head">
-    {%- if section.settings.heading != blank -%}<h2>{{ section.settings.heading }}</h2>{%- endif -%}
-    {%- if section.settings.sub != blank -%}<p>{{ section.settings.sub }}</p>{%- endif -%}
+    {%- if section.settings.heading != blank -%}<h2>{{ section.settings.heading | escape }}</h2>{%- endif -%}
+    {%- if section.settings.sub != blank -%}<p>{{ section.settings.sub | escape }}</p>{%- endif -%}
   </div>
   <div class="gz-tm__track">
     {%- for block in section.blocks -%}
@@ -36,12 +36,13 @@
         <div class="gz-tm__stars" aria-label="{{ block.settings.rating }} out of 5 stars">
           {%- for i in (1..5) -%}{%- if i <= block.settings.rating -%}★{%- else -%}☆{%- endif -%}{%- endfor -%}
         </div>
-        <blockquote class="gz-tm__quote">{{ block.settings.quote }}</blockquote>
+        <blockquote class="gz-tm__quote">{{ block.settings.quote | escape | newline_to_br }}</blockquote>
         <figcaption class="gz-tm__who">
           {%- if block.settings.photo -%}
-            {{ block.settings.photo | image_url: width: 120 | image_tag: loading: 'lazy', alt: block.settings.name }}
+            {%- assign photo_alt = block.settings.name | escape -%}
+            {{ block.settings.photo | image_url: width: 120 | image_tag: loading: 'lazy', alt: photo_alt, width: 40, height: 40 }}
           {%- endif -%}
-          <span><span class="gz-tm__name">{{ block.settings.name }}</span><br><span class="gz-tm__meta">{{ block.settings.meta }}</span></span>
+          <span><span class="gz-tm__name">{{ block.settings.name | escape }}</span><br><span class="gz-tm__meta">{{ block.settings.meta | escape }}</span></span>
         </figcaption>
       </figure>
     {%- endfor -%}

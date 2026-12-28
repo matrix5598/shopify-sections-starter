@@ -36,27 +36,34 @@
       connectedCallback() {
         this.render(parseInt(this.dataset.total || '0', 10));
         this.onCart = () => fetch((window.Shopify && Shopify.routes ? Shopify.routes.root : '/') + 'cart.js')
-          .then(r => r.json()).then(c => this.render(c.total_price)).catch(() => {});
+          .then(r => r.ok ? r.json() : null).then(c => { if (c && Number.isFinite(c.total_price)) this.render(c.total_price); }).catch(() => {});
         // Themes fire different events after add-to-cart; listen to the common ones.
-        ['cart:updated', 'cart:refresh', 'cart-drawer:open', 'ajaxProduct:added', 'theme:cart:change'].forEach(e => document.addEventListener(e, this.onCart));
+        this.events = ['cart:updated', 'cart:refresh', 'cart-drawer:open', 'ajaxProduct:added', 'theme:cart:change'];
+        this.events.forEach(e => document.addEventListener(e, this.onCart));
         this.observer = new PerformanceObserver(list => {
           if (list.getEntries().some(en => /\/cart\/(add|change|update|clear)/.test(en.name))) this.onCart();
         });
         try { this.observer.observe({ entryTypes: ['resource'] }); } catch (e) {}
       }
-      disconnectedCallback() { this.observer && this.observer.disconnect(); }
+      disconnectedCallback() {
+        // the theme editor re-renders sections: remove listeners so they do not pile up
+        (this.events || []).forEach(e => document.removeEventListener(e, this.onCart));
+        this.observer && this.observer.disconnect();
+      }
       money(cents) {
         try { return new Intl.NumberFormat(this.dataset.locale || undefined, { style: 'currency', currency: this.dataset.currency }).format(cents / 100); }
         catch (e) { return (cents / 100).toFixed(2); }
       }
       render(total) {
+        total = Number.isFinite(total) ? total : 0;
         const t = parseInt(this.dataset.threshold, 10) || 0;
         const left = Math.max(0, t - total);
         const pct = t ? Math.min(100, Math.round(total / t * 100)) : 100;
         let msg;
-        if (total === 0) msg = this.dataset.empty.replace('[amount]', this.money(t));
-        else if (left === 0) msg = this.dataset.done;
-        else msg = this.dataset.msg.replace('[amount]', this.money(left));
+        // textContent only: merchant texts are never parsed as HTML
+        if (total === 0) msg = (this.dataset.empty || '').replace('[amount]', this.money(t));
+        else if (left === 0) msg = this.dataset.done || '';
+        else msg = (this.dataset.msg || '').replace('[amount]', this.money(left));
         this.querySelector('.gz-fs__msg').textContent = msg;
         this.querySelector('.gz-fs__fill').style.width = pct + '%';
         this.querySelector('[role=progressbar]').setAttribute('aria-valuenow', pct);
